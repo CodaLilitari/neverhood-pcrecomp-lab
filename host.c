@@ -86,6 +86,42 @@ static FILE *open_capture(const char *path) {
 #endif
 }
 
+static void capture_frame(const char *path, const uint8_t *px, int w, int h, int pitch, int bpp) {
+    const uint32_t *pal = NULL;
+    unsigned seq;
+    if (bpp == 8 && (!hle_dd_frame(&px, &w, &h, &pitch, &bpp, &pal, &seq) || !pal)) exit(74);
+    if (bpp != 8 && bpp != 32) exit(74);
+    FILE *f = open_capture(path);
+    if (!f) { perror("frame capture"); exit(74); }
+    fprintf(f, "P6\n%d %d\n255\n", w, h);
+    uint8_t *line = malloc(3u*(unsigned)w);
+    if (!line) exit(71);
+    for (int y = 0; y < h; ++y) {
+        const uint8_t *row = px + (size_t)y * pitch;
+        for (int x = 0; x < w; ++x) {
+            if (bpp == 8) {
+                uint32_t rgb = pal[row[x]];
+                line[3*x] = rgb; line[3*x+1] = rgb>>8; line[3*x+2] = rgb>>16;
+            } else {
+                line[3*x] = row[4*x+2]; line[3*x+1] = row[4*x+1]; line[3*x+2] = row[4*x];
+            }
+        }
+        if (fwrite(line, 3u, w, f) != (size_t)w) exit(74);
+    }
+    free(line);
+    if (ferror(f) || fclose(f)) exit(74);
+}
+
+static SDL_atomic_t mixed_frames, nonzero_frames;
+static int measure_audio;
+static void meter(const int16_t *stereo, int frames, int rate) {
+    (void)rate;
+    int sounds = 0;
+    for (int k=0; k<frames; ++k) sounds += (stereo[2*k] != 0 || stereo[2*k+1] != 0);
+    SDL_AtomicAdd(&mixed_frames, frames);
+    SDL_AtomicAdd(&nonzero_frames, sounds);
+}
+
 static void show_frame(const uint8_t *px, int w, int h, int pitch, int bpp) {
     nframes++;
     if (script) replay();
@@ -96,6 +132,8 @@ static void show_frame(const uint8_t *px, int w, int h, int pitch, int bpp) {
         if (index) fprintf(stderr, "[nh] index %u sorted %u\n", MEM16(index+18), MEM16(index+20));
     }
     int last = frame_limit && nframes >= (unsigned)frame_limit;
+    if (last && headless && getenv("NH_CAPTURE_SOURCE"))
+        capture_frame(getenv("NH_CAPTURE_SOURCE"), px, w, h, pitch, bpp);
     if (headless && nh_presenter && nh_presenter->compose && bpp == 8) {
         static uint32_t *hd;
         static size_t capacity;
@@ -112,31 +150,9 @@ static void show_frame(const uint8_t *px, int w, int h, int pitch, int bpp) {
         }
     }
     if (last) {
-        if (capture && headless) {
-            const uint32_t *pal = NULL;
-            unsigned seq;
-            if (bpp == 8 && (!hle_dd_frame(&px, &w, &h, &pitch, &bpp, &pal, &seq) || !pal)) exit(74);
-            if (bpp != 8 && bpp != 32) exit(74);
-            FILE *f = open_capture(capture);
-            if (!f) { perror("NH_CAPTURE"); exit(74); }
-            fprintf(f, "P6\n%d %d\n255\n", w, h);
-            uint8_t *line = malloc(3u*(unsigned)w);
-            if (!line) exit(71);
-            for (int y = 0; y < h; ++y) {
-                const uint8_t *row = px + (size_t)y * pitch;
-                for (int x = 0; x < w; ++x) {
-                    if (bpp == 8) {
-                        uint32_t rgb = pal[row[x]];
-                        line[3*x] = rgb; line[3*x+1] = rgb>>8; line[3*x+2] = rgb>>16;
-                    } else {
-                        line[3*x] = row[4*x+2]; line[3*x+1] = row[4*x+1]; line[3*x+2] = row[4*x];
-                    }
-                }
-                if (fwrite(line, 3u, w, f) != (size_t)w) exit(74);
-            }
-            free(line);
-            if (ferror(f) || fclose(f)) exit(74);
-        }
+        if (capture && headless) capture_frame(capture, px, w, h, pitch, bpp);
+        if (measure_audio) fprintf(stderr, "[nh] mixer stereo frames=%d nonzero=%d\n",
+            SDL_AtomicGet(&mixed_frames), SDL_AtomicGet(&nonzero_frames));
         fprintf(stderr, "[nh] stopped after %u presented frames\n", nframes);
         if (nh_presenter && nh_presenter->finish) nh_presenter->finish();
         fflush(NULL);
@@ -173,6 +189,10 @@ int nh_main(int argc, char **argv, const NhPresenter *presenter) {
     headless = getenv("NH_HEADLESS") != NULL;
     capture = getenv("NH_CAPTURE");
     if (getenv("NH_FRAMES")) frame_limit = atoi(getenv("NH_FRAMES"));
+    if (headless && frame_limit > 0 && getenv("NH_AUDIO_STATS")) {
+        measure_audio = 1;
+        hle_audio_tap = meter;
+    }
     setvbuf(stderr, NULL, _IONBF, 0);
     hle_set_drive('C', root);
     hle_set_overlay(root, user);
