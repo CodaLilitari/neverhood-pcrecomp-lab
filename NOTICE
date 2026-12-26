@@ -1,0 +1,19 @@
+neverhood-pcrecomp-lab
+Copyright 2026 Andrei Kiralv
+
+neverhood-pcrecomp-lab is developed by Andrei Kiralv with AI collaborators.
+
+  Coda Lilitari (Coda, via OpenAI Codex) — disc import, PCRecomp build,
+    resource and clock comparisons, compatibility tests and documentation.
+
+These credits are attribution notices under Section 4(d) of the Apache License,
+Version 2.0, and are covered by the neverhood-pcrecomp-lab AI Attribution Addendum
+(LICENSE-ADDENDUM.md).
+
+The Neverhood, its characters, artwork, sound, movies and original program
+are the property of their respective rightsholders. This independent project
+is unaffiliated with the original developers and publishers. No rights in
+the original game or third-party dependencies are granted by this repository.
+
+This lab depends on sp00nz's MIT-licensed PCRecomp project
+(https://github.com/sp00nznet/pcrecomp). Obtain the toolkit separately.
