@@ -43,7 +43,7 @@ build/verify_host retail/NHC.EXE
 
 `import_disc.py` accepts a single Mode 1/2352 BIN or a 2048-byte-sector ISO, including a ZIP containing one such image. It reads ISO 9660 directly and writes only NHC.EXE, seven BLB banks and a checksum manifest. If you already have these files, put them in the external retail folder and omit the import. The supported executable has SHA-256 `82bf1e31ad6c811a4915f49da1a5ea841cc23b37b0ee212c6d90fddbba97d011`. Select fresh output paths for new runs.
 
-On Windows, an x86 Visual Studio developer prompt can build the `lifted` target with the same CMake inputs. The executable checks currently target Linux. Run those on the same private lift with Linux paths, including when using WSL.
+On Windows, an x86 Visual Studio developer prompt can build the `lifted` target with the same CMake inputs. Use the same private lift with Linux paths when building under WSL.
 
 ## Understanding the checks
 
@@ -51,6 +51,35 @@ On Windows, an x86 Visual Studio developer prompt can build the `lifted` target 
 * `verify_calls` replays the recorded case file through the generated dispatch. A mismatch returns nonzero. Keep the case file private because it can include disc identifiers.
 * `verify_host` tests the unmodified PCRecomp import boundary. Exit 2 is the expected diagnostic at this pin. The missing imports are LocalHandle, TerminateThread, IsIconic, and SMACKW32 ordinals 14, 18, 19, 21, 23, 27, 32 and 36. The US disc's DLL uses stdcall. The ordinals and stack cleanup differ from Hellbender.
 * The supported target is the unmodified owner-provided retail image. The scripts make no changes to it. Only use your own trusted data with the experimental runtime.
+
+## Running the translated game
+
+The optional `nh_lab` target runs the generated bodies on the upstream Win32 compatibility layer. The original game owns the scene, message and animation state. The lab supplies read-only streaming WinMM handles, focus activation, the missing window and handle calls and the game's Smacker calling convention. It maps every import on the supported US image. For safety, a guest request to forcibly terminate a host thread returns access denied. Binding a name alone is no guarantee that every caller will work.
+
+Fetch [Vespera's Smacker decoder](https://github.com/CodaLilitari/pcrecomp/blob/461e7a84901e1c16ccbab0172334dad1c8f4198e/runtime/win32hle/smack.c) from the OpenHellbender branch separately, including its [MIT license](https://github.com/CodaLilitari/pcrecomp/blob/461e7a84901e1c16ccbab0172334dad1c8f4198e/LICENSE). CMake checks the source digest. No retail DLL is loaded. Continue from the external workspace above.
+
+```sh
+pin=461e7a84901e1c16ccbab0172334dad1c8f4198e
+url="https://raw.githubusercontent.com/CodaLilitari/pcrecomp/$pin"
+mkdir -p decoder user
+curl -fLsS "$url/LICENSE" -o decoder/LICENSE
+curl -fLsS "$url/runtime/win32hle/smack.c" -o decoder/smack.c
+cmake -S "$lab" -B build -DSMACK_SOURCE="$PWD/decoder"
+cmake --build build --target nh_lab --parallel 1
+build/nh_lab "$PWD/retail" "$PWD/user"
+```
+
+Use an existing, separate, writable directory for user data. Give the host a trusted copy of the exact executable used in the lift. To exercise the first room without displaying a window, use this test with a **new** PPM filename.
+
+```sh
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy NH_HEADLESS=1 \
+  NH_INPUT="$lab/tests/wake.txt" NH_FRAMES=575 NH_CAPTURE="$PWD/wake.ppm" \
+  timeout 120 build/nh_lab "$PWD/retail" "$PWD/user"
+```
+
+The input file schedules Space key presses to advance the opening, then two mouse clicks in 640 × 480 game coordinates. Each row has a presentation number, an action and two parameters. Use `down` and `up` for a Windows virtual key and scan code, or `move`, `press` and `release` for a mouse position. Presentation count is independent of the game's timer. Inspect the result because exact poses vary with host timing. Headless capture stops the process at the selected frame and is unsuitable for testing normal shutdown or save persistence.
+
+For a Windows x64 build from Linux, use a fresh build directory, `-DCMAKE_TOOLCHAIN_FILE="$lab/cmake/mingw64.cmake"` and `-DSDL_PREFIX="$PWD/mingw64"`. The compiler names assume the POSIX-thread MinGW-w64 toolchain. Merge the x86_64 prefixes of the SDL2 and SDL2_ttf MinGW development archives into that external prefix. Keep the matching runtime DLLs beside the executable. See [OpenNeverhood's build instructions](https://github.com/CodaLilitari/OpenNeverhood/blob/main/docs/build.md) for versions and the complete native build.
 
 ## Credits and terms
 

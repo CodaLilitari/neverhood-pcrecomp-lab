@@ -17,3 +17,7 @@ the original game or third-party dependencies are granted by this repository.
 
 This lab depends on sp00nz's MIT-licensed PCRecomp project
 (https://github.com/sp00nznet/pcrecomp). Obtain the toolkit separately.
+
+The optional game host uses Vespera's Smacker decoder in the OpenHellbender
+branch of PCRecomp, maintained separately under the MIT license.
+https://github.com/CodaLilitari/pcrecomp/tree/461e7a84901e1c16ccbab0172334dad1c8f4198e
