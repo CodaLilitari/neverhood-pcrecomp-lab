@@ -1,4 +1,4 @@
-# Project checkouts contain source only. Set all output paths outside Git.
+# Keep all runtime, build and processing outputs outside Git.
 __pycache__/
 *.py[cod]
 .venv/
@@ -68,3 +68,7 @@ functions.json
 pe.json
 baseline.json
 cases.txt
+
+# Selected screenshots linked from the README.
+!/docs/screenshots/lever.png
+!/docs/screenshots/rings.png

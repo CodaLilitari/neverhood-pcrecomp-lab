@@ -72,7 +72,11 @@ if(UNIX OR MINGW)
     target_include_directories(nh_host PRIVATE "${SMACK_SOURCE}")
     target_include_directories(nh_host PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(nh_host PUBLIC hle)
-    add_executable(nh_lab main.c)
-    target_link_libraries(nh_lab PRIVATE lifted nh_host)
+    # A parent can replace routines in its own copy of the translation.
+    # Only the standalone project can build the unmodified lab executable.
+    if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+      add_executable(nh_lab main.c)
+      target_link_libraries(nh_lab PRIVATE lifted nh_host)
+    endif()
   endif()
 endif()

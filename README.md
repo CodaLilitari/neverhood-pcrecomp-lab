@@ -2,7 +2,17 @@
 
 A reproducible static-recompilation baseline for the September 1996 US Windows release of *The Neverhood*. [OpenNeverhood](https://github.com/CodaLilitari/OpenNeverhood) is the companion native project. This lab answers a specific question for each ported routine. Does the compiled translation produce the same observable result as the original x86 code on the same inputs?
 
-Bring your own game. No disc, executable, original data, generated C, disassembly, media or game binary belongs in this repository. Keep all outputs, dependencies, caches and the toolkit outside the checkout.
+**This is the original-resolution baseline.** The standalone player takes a game directory and a user directory. It uses the translated retail routines and the original 640 × 480 presentation. Optional restoration and display work lives in [OpenNeverhood](https://github.com/CodaLilitari/OpenNeverhood).
+
+## Screenshots
+
+| First room · approaching the lever | Second room · after the doorway |
+| :---: | :---: |
+| [![Klaymen approaches the lever in the pink first room](docs/screenshots/lever.png)](docs/screenshots/lever.png) | [![Klaymen enters the blue room with five hanging rings](docs/screenshots/rings.png)](docs/screenshots/rings.png) |
+
+Both images are lossless captures from the standalone Linux x86-64 `nh_lab` player. [The first replay](tests/wake.txt) stopped at presentation 575. [The doorway replay](tests/door.txt) stopped at presentation 1,500. Select either image for the original 640 × 480 pixels.
+
+**Bring your own game.** The two documentation screenshots are the only game imagery included. Keep retail files, generated code, binaries, captures, dependencies and caches outside the checkout. The screenshots illustrate compatibility. Rights in the depicted game remain with their owners.
 
 ## Reference run
 
@@ -79,7 +89,7 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy NH_HEADLESS=1 \
 
 The input file schedules Space key presses to advance the opening, then two mouse clicks in 640 × 480 game coordinates. Each row has a presentation number, an action and two parameters. Use `down` and `up` for a Windows virtual key and scan code, or `move`, `press` and `release` for a mouse position. Presentation count is independent of the game's timer. Inspect the result because exact poses vary with host timing. Headless capture stops the process at the selected frame and is unsuitable for testing normal shutdown or save persistence.
 
-For a longer test, use `tests/door.txt` and `NH_FRAMES=1500`. This repeats the first interaction and tries the doorway. Set `NH_AUDIO_STATS=1` to count mixed stereo frames and frames containing a nonzero sample. Nothing is recorded. With the companion HD renderer, `NH_CAPTURE_SOURCE` accepts a second, fresh PPM path for the original pixels at the same instant as `NH_CAPTURE`. Both are available only in headless mode.
+For a longer test, use `tests/door.txt` and `NH_FRAMES=1500`. This repeats the first interaction and tries the doorway. Set `NH_AUDIO_STATS=1` to count mixed stereo frames and frames containing a nonzero sample. Nothing is recorded. The standalone lab uses the original framebuffer for captures. A parent project can use the host callbacks in its own executable. The lab executable is built only from a standalone configuration to keep its baseline independent.
 
 For a Windows x64 build from Linux, use a fresh build directory, `-DCMAKE_TOOLCHAIN_FILE="$lab/cmake/mingw64.cmake"` and `-DSDL_PREFIX="$PWD/mingw64"`. The compiler names assume the POSIX-thread MinGW-w64 toolchain. Merge the x86_64 prefixes of the SDL2 and SDL2_ttf MinGW development archives into that external prefix. Keep the matching runtime DLLs beside the executable. See [OpenNeverhood's build instructions](https://github.com/CodaLilitari/OpenNeverhood/blob/main/docs/build.md) for versions and the complete native build.
 
