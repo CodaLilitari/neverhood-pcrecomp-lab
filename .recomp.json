@@ -1,0 +1,72 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "The Neverhood",
+  "wikidata": "Q52058",
+  "system": "PC (Windows)",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "revision": "1996 Windows CD (September build)",
+    "sha1": "668c907684c55f330861010790a0ef731d7fd44a",
+    "files": [
+      {
+        "name": "A.BLB",
+        "sha1": "ae0989287331764a34df3d83b067f28c9689a84c"
+      },
+      {
+        "name": "C.BLB",
+        "sha1": "0de09ba84fc36b4131bb67392b2cd801607cb1c3"
+      },
+      {
+        "name": "HD.BLB",
+        "sha1": "86f4386d9775c48cc89e1834e42adf8269c7357d"
+      },
+      {
+        "name": "I.BLB",
+        "sha1": "df3e5e803ad8872b6f2c8c286ef268a0daabb052"
+      },
+      {
+        "name": "M.BLB",
+        "sha1": "1af5df5c3da1670a02f67a7ded1479874618e4e4"
+      },
+      {
+        "name": "S.BLB",
+        "sha1": "fe97d065b49bd027485e6c2d2d7c23eef4e9967e"
+      },
+      {
+        "name": "T.BLB",
+        "sha1": "b64ab0aabc5109f4af58d5469e7833ab50869cf7"
+      }
+    ],
+    "size": 810496
+  },
+  "project": "neverhood-pcrecomp-lab",
+  "status": "in-progress",
+  "targets": [
+    "Linux",
+    "Windows"
+  ],
+  "toolchain": "pcrecomp",
+  "approach": "PCRecomp translates NHC.EXE into a standalone 640 × 480 player. The lab compares translated routines with original x86 results.",
+  "maintainers": [
+    {
+      "name": "Andrei Kiralv",
+      "link": "https://github.com/CodaLilitari"
+    }
+  ],
+  "links": [
+    {
+      "label": "Build and replay instructions",
+      "url": "https://github.com/CodaLilitari/neverhood-pcrecomp-lab/blob/main/README.md#running-the-translated-game"
+    },
+    {
+      "label": "Disc import",
+      "url": "https://github.com/CodaLilitari/neverhood-pcrecomp-lab/blob/main/import_disc.py"
+    },
+    {
+      "label": "Companion project with optional HD support",
+      "url": "https://github.com/CodaLilitari/OpenNeverhood"
+    }
+  ],
+  "notes": "Supply the September 1996 US Windows disc. The Linux player has recorded replays of Klaymen waking up and entering the second room. This original-resolution baseline is separate from OpenNeverhood and makes no full-game claim."
+}
