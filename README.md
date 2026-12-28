@@ -1,8 +1,10 @@
 # neverhood-pcrecomp-lab
 
-A reproducible static-recompilation baseline for the September 1996 US Windows release of *The Neverhood*. [OpenNeverhood](https://github.com/CodaLilitari/OpenNeverhood) is the companion native project. This lab answers a specific question for each ported routine. Does the compiled translation produce the same observable result as the original x86 code on the same inputs?
+A reproducible static-recompilation baseline for the September 1996 US Windows release of *The Neverhood*. This lab answers a specific question for each ported routine. Does the compiled translation produce the same observable result as the original x86 code on the same inputs?
 
-**This is the original-resolution baseline.** The standalone player takes a game directory and a user directory. It uses the translated retail routines and the original 640 × 480 presentation. Optional restoration and display work lives in [OpenNeverhood](https://github.com/CodaLilitari/OpenNeverhood).
+The standalone lab player uses the translated retail routines and the original 640 × 480 presentation. It takes a game directory and a user directory.
+
+**Play with [OpenNeverhood](https://github.com/CodaLilitari/OpenNeverhood).** The Windows and Linux port adds timing fixes and portable saves. Its Windows launcher can build [optional HD packs](https://github.com/CodaLilitari/OpenNeverhood#optional-hd-packs) for artwork, movies and sound from your own game files.
 
 ## Screenshots
 
